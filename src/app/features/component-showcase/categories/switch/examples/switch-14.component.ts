@@ -10,7 +10,7 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 			[attr.data-state]="value() ? 'checked' : 'unchecked'">
 			<hlm-switch
 				id="switch-13"
-				class="data-[state=unchecked]:bg-input/50 absolute inset-0 h-[inherit]! w-auto! rounded-md border-2 [&_span]:h-full [&_span]:w-1/2 [&_span]:transition-transform [&_span]:duration-300 [&_span]:ease-[cubic-bezier(0.16,1,0.3,1)] [&_span]:data-[state=checked]:translate-x-full [&_span]:motion-reduce:transition-none [&_span]:data-[state=checked]:rtl:-translate-x-full [&>brn-switch-thumb]:size-8! [&>brn-switch-thumb]:rounded-[6px]! [&>brn-switch-thumb[data-state=checked]]:translate-x-[calc(100%)]!"
+				class="data-[state=unchecked]:bg-input/50 absolute inset-0 h-[inherit]! w-auto! rounded-md border-2 [&_span]:h-full [&_span]:w-1/2 [&_span]:transition-transform [&_span]:duration-300 [&_span]:ease-[cubic-bezier(0.16,1,0.3,1)] [&_span]:data-[state=checked]:translate-x-full [&_span]:motion-reduce:transition-none [&_span]:data-[state=checked]:rtl:-translate-x-full [&>hlm-switch-thumb]:size-8! [&>hlm-switch-thumb]:rounded-[6px]! [&>hlm-switch-thumb[data-state=checked]]:translate-x-[calc(100%)]!"
 				[(checked)]="value" />
 			<span
 				class="pointer-events-none relative ms-0.5 flex min-w-8 items-center justify-center text-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[state=checked]:invisible group-data-[state=unchecked]:translate-x-full motion-reduce:transition-none group-data-[state=unchecked]:rtl:-translate-x-full"

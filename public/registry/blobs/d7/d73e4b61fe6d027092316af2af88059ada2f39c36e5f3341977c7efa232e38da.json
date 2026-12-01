@@ -1,0 +1,3 @@
+{
+	"content": "import { Component } from '@angular/core';\nimport { HlmSwitchImports } from '@spartan-ng/helm/switch';\n\n@Component({\n\tselector: 'sim-switch-06',\n\timports: [HlmSwitchImports],\n\ttemplate: `\n\t\t<hlm-switch\n\t\t\tid=\"switch-06\"\n\t\t\tclass=\"[&>hlm-switch-thumb]:border-input/80! h-3! w-10! border-0 [&>hlm-switch-thumb]:size-5! [&>hlm-switch-thumb]:border [&>hlm-switch-thumb[data-state=checked]]:translate-x-[calc(100%)]!\" />\n\t`,\n})\nexport class Switch06Component {}"
+}
