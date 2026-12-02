@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../fixtures/base.fixture';
 import { COMPONENT_IDS } from '../utils/component-ids';
-import { componentCard, snapshotVariants } from '../utils/visual.helpers';
+import { componentPreview, expectPreviewScreenshot, snapshotVariants } from '../utils/visual.helpers';
 
 async function getCheckedValue(card: Locator): Promise<string | null> {
 	const checkedRadio = card.locator('.brn-radio-checked').first();
@@ -82,37 +82,23 @@ async function checkDifferentOptionFromDefault(card: Locator): Promise<void> {
 }
 
 test.describe('Radio', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('radio');
-	});
+	snapshotVariants('radio', COMPONENT_IDS.radio);
 
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'radio', COMPONENT_IDS.radio);
-	});
-
-	test('visual regression — checked state for all variants', async ({ page }) => {
-		for (const id of COMPONENT_IDS.radio) {
-			const card = componentCard(page, id);
-			const isPresent = await card
-				.waitFor({ state: 'visible', timeout: 5000 })
-				.then(() => true)
-				.catch(() => false);
-			if (!isPresent) continue;
-
+	// Each test also checks that exactly one option ends up checked, so it covers the checked behavior too.
+	for (const id of COMPONENT_IDS.radio) {
+		test(`visual regression — ${id} checked`, async ({ page }) => {
+			const card = await componentPreview(page, id);
 			await card.scrollIntoViewIfNeeded();
 			await checkDifferentOptionFromDefault(card);
-			await expect.soft(card.locator('.brn-radio-checked')).toHaveCount(1);
-			await expect.soft(card).toHaveScreenshot(`radio-checked/${id}.png`, {
-				maxDiffPixelRatio: 0.02,
-			});
-		}
-	});
+			await expect(card.locator('.brn-radio-checked')).toHaveCount(1);
+			await expectPreviewScreenshot(page, card, `radio-checked/${id}.png`, { maxDiffPixelRatio: 0.02 });
+		});
+	}
 
 	test.describe('Behavior', () => {
 		test('selects a radio option on label click', async ({ page }) => {
 			// BRN radio uses CDK radio, not role="radio"; click via the <label> wrapper
-			const card = componentCard(page, 'radio-01');
-			await card.scrollIntoViewIfNeeded();
+			const card = await componentPreview(page, 'radio-01');
 			const labels = card.locator('label');
 			const count = await labels.count();
 			expect(count).toBeGreaterThan(0);
@@ -123,30 +109,13 @@ test.describe('Radio', () => {
 		});
 
 		test('only one radio is checked at a time', async ({ page }) => {
-			const card = componentCard(page, 'radio-01');
-			await card.scrollIntoViewIfNeeded();
+			const card = await componentPreview(page, 'radio-01');
 			const labels = card.locator('label');
 			await labels.first().click({ force: true });
 			await labels.nth(1).click({ force: true });
 			// Only one element should have the checked class
 			const checkedRadios = card.locator('.brn-radio-checked');
 			await expect(checkedRadios).toHaveCount(1);
-		});
-
-		test.describe('Checked state', () => {
-			for (const id of COMPONENT_IDS.radio) {
-				test(`verifies checked state in ${id}`, async ({ page }) => {
-					const card = componentCard(page, id);
-					const isPresent = await card
-						.waitFor({ state: 'visible', timeout: 5000 })
-						.then(() => true)
-						.catch(() => false);
-					test.skip(!isPresent, `${id} is not rendered on the radio page`);
-
-					await checkDifferentOptionFromDefault(card);
-					await expect(card.locator('.brn-radio-checked')).toHaveCount(1);
-				});
-			}
 		});
 	});
 });

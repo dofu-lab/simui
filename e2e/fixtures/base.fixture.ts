@@ -9,11 +9,22 @@ const DISABLE_ANIMATIONS_CSS = `
   }
 `;
 
+/**
+ * Wait until Angular has hydrated the server-rendered page. Before that, the page shows server
+ * HTML: avatars show their fallback because the client has not created their images yet, and
+ * clicks depend on event replay. Angular removes the `ngh` and `jsaction` markers once hydrated.
+ */
+export async function waitForHydration(page: Page): Promise<void> {
+	await page.waitForFunction(() => !document.querySelector('[ngh], [jsaction]'));
+}
+
+/** Load the category grid. Only tests of the grid itself, or of many variants at once, need it. */
 async function goToComponent(page: Page, type: string): Promise<void> {
 	await page.goto(`/components/${type}`);
+	// Input masks and other lazily initialised examples are not ready until the network settles.
 	await page.waitForLoadState('networkidle');
+	await waitForHydration(page);
 	await page.locator('sim-component-card').first().waitFor({ state: 'visible', timeout: 10_000 });
-	// Wait for all images to be loaded
 	await page.waitForFunction(() =>
 		Array.from(document.querySelectorAll('img')).every((img) => (img as HTMLImageElement).complete),
 	);
@@ -37,6 +48,18 @@ export const test = base.extend<TestFixtures>({
 				document.addEventListener('DOMContentLoaded', disableAnimations, { once: true });
 			}
 		}, DISABLE_ANIMATIONS_CSS);
+		// Avatars only project their <img> after it loads, so DOM queries cannot see pending images.
+		// Track every created image so helpers can wait for loaded avatar images to be projected.
+		await page.addInitScript(() => {
+			const images: HTMLImageElement[] = [];
+			Object.defineProperty(window, '__simCreatedImages', { value: images });
+			const createElement = Document.prototype.createElement;
+			Document.prototype.createElement = function (this: Document, ...args: Parameters<Document['createElement']>) {
+				const element = createElement.apply(this, args);
+				if (element instanceof HTMLImageElement) images.push(element);
+				return element;
+			} as Document['createElement'];
+		});
 		await use(page);
 	},
 	navigateToComponent: async ({ page }, use) => {

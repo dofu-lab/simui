@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/base.fixture';
-import { componentCard } from '../utils/visual.helpers';
+import { componentCard, waitForRenderedMedia } from '../utils/visual.helpers';
 
 const sidebarVariants = [
 	'sidebar-01',
@@ -21,13 +21,10 @@ const advancedVariants = ['sidebar-04', 'sidebar-05', 'sidebar-06'] as const;
 
 async function openFullscreen(page: Page, variant: (typeof sidebarVariants)[number]): Promise<Locator> {
 	await page.goto(`/components/sidebar/view/${variant}`);
-	await page.waitForLoadState('networkidle');
 	const host = page.locator(`sim-${variant}`);
 	await expect(host).toBeVisible();
 	await expect(host.getByRole('link', { name: 'View fullscreen' })).toHaveCount(0);
-	await page.waitForFunction(() =>
-		Array.from(document.querySelectorAll('img')).every((image) => (image as HTMLImageElement).complete),
-	);
+	await waitForRenderedMedia(page, host, variant);
 	return host;
 }
 
@@ -52,13 +49,13 @@ test.describe('Sidebar', () => {
 		expect(renderedIds).toEqual([...sidebarVariants]);
 	});
 
-	test('visual regression — each fullscreen route', async ({ page }) => {
-		for (const variant of sidebarVariants) {
+	for (const variant of sidebarVariants) {
+		test(`visual regression — ${variant} fullscreen route`, async ({ page }) => {
 			await openFullscreen(page, variant);
 			await expectNoViewportOverflow(page);
-			await expect.soft(page).toHaveScreenshot(`sidebar/${variant}-fullscreen.png`, { fullPage: true });
-		}
-	});
+			await expect(page).toHaveScreenshot(`sidebar/${variant}-fullscreen.png`, { fullPage: true });
+		});
+	}
 });
 
 test.describe('Sidebar advanced variants', () => {

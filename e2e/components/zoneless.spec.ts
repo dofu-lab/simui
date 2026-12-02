@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/base.fixture';
+import { expect, test, waitForHydration } from '../fixtures/base.fixture';
 
 test.describe('Zoneless change detection', () => {
 	test('renders asynchronously highlighted source code', async ({ page }) => {
@@ -19,6 +19,8 @@ test.describe('Zoneless change detection', () => {
 		const button = page.locator('sim-button-14 button');
 		await expect(button).toHaveText('Submit');
 		expect(await page.evaluate(() => 'Zone' in globalThis)).toBe(false);
+		// The server-rendered button already shows "Submit"; a click before hydration depends on event replay.
+		await waitForHydration(page);
 
 		await button.click();
 		await expect(button).toBeDisabled();

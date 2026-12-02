@@ -1,9 +1,7 @@
 import { expect, test } from '../fixtures/base.fixture';
 import { COMPONENT_IDS } from '../utils/component-ids';
-import { componentCard, snapshotVariants } from '../utils/visual.helpers';
-
-// Fixed date so notification-27 toast description always renders the same timestamp.
-const FIXED_DATE = new Date('2025-01-15T12:00:00.000Z');
+import { mockDate } from '../utils/fixed-date';
+import { componentPreview, snapshotVariants } from '../utils/visual.helpers';
 
 const TOAST_TRIGGER_VARIANTS = [
 	'notification-27',
@@ -16,67 +14,30 @@ const TOAST_TRIGGER_VARIANTS = [
 ];
 
 test.describe('Notification', () => {
-	test.beforeEach(async ({ page, navigateToComponent }) => {
-		// Mock Date so notification-27 toast description renders a fixed timestamp.
-		await page.addInitScript((isoDate: string) => {
-			const OriginalDate = Date;
-			const fixed = new OriginalDate(isoDate);
-
-			class MockDate extends OriginalDate {
-				constructor(...args: unknown[]) {
-					if (args.length === 0) {
-						super(isoDate);
-					} else {
-						super(...(args as [string | number | Date]));
-					}
-				}
-
-				static override now(): number {
-					return fixed.getTime();
-				}
-			}
-
-			Object.setPrototypeOf(MockDate, OriginalDate);
-			(globalThis as unknown as Record<string, unknown>)['Date'] = MockDate;
-		}, FIXED_DATE.toISOString());
-
-		await navigateToComponent('notification');
+	test.beforeEach(async ({ page }) => {
+		// notification-27's toast description renders the current time, so pin it before the page loads.
+		await mockDate(page);
 	});
 
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'notification', COMPONENT_IDS.notification);
-	});
+	snapshotVariants('notification', COMPONENT_IDS.notification);
 
-	test('visual regression — toast trigger variants', async ({ page }) => {
-		for (const variantId of TOAST_TRIGGER_VARIANTS) {
-			const trigger = componentCard(page, variantId).locator('button').first();
+	for (const variantId of TOAST_TRIGGER_VARIANTS) {
+		test(`visual regression — ${variantId} toast`, async ({ page }) => {
+			const trigger = (await componentPreview(page, variantId)).locator('button').first();
 			await expect(trigger).toBeVisible();
 			await trigger.click();
 
 			const toast = page.locator('[data-sonner-toast]').first();
 			await expect(toast).toBeVisible({ timeout: 5000 });
-			await expect.soft(toast).toHaveScreenshot(`notification/${variantId}-toast.png`, {
-				maxDiffPixelRatio: 0.02,
-			});
-
-			await page.keyboard.press('Escape');
-		}
-	});
+			await expect(toast).toHaveScreenshot(`notification/${variantId}-toast.png`, { maxDiffPixelRatio: 0.02 });
+		});
+	}
 
 	test.describe('Behavior', () => {
 		test('static notification renders with expected structure', async ({ page }) => {
 			// notification-01 is a static alert card; verify it renders
-			const card = componentCard(page, 'notification-01');
-			await expect(card).toBeVisible();
+			const card = await componentPreview(page, 'notification-01');
+			await expect(card.locator('sim-notification-01')).toBeVisible();
 		});
-
-		for (const variantId of TOAST_TRIGGER_VARIANTS) {
-			test(`${variantId} toast trigger button fires a toast`, async ({ page }) => {
-				const trigger = componentCard(page, variantId).locator('button').first();
-				await expect(trigger).toBeVisible();
-				await trigger.click();
-				await expect(page.locator('[data-sonner-toast]').first()).toBeVisible({ timeout: 5000 });
-			});
-		}
 	});
 });

@@ -1,12 +1,24 @@
 import { expect, test } from '../fixtures/base.fixture';
 import { COMPONENT_IDS } from '../utils/component-ids';
-import { componentCard, componentPreview, snapshotVariants } from '../utils/visual.helpers';
+import { componentCard, componentPreview, expectPreviewScreenshot, snapshotVariants } from '../utils/visual.helpers';
 
 async function getSliderValue(thumb: import('@playwright/test').Locator): Promise<number | null> {
 	const valueNow = await thumb.getAttribute('aria-valuenow');
 	if (valueNow === null) return null;
 	const numericValue = Number(valueNow);
 	return Number.isFinite(numericValue) ? numericValue : null;
+}
+
+/** `aria-valuenow` updates after the input event is processed, so give it a moment to move off `from`. */
+async function valueAfterChange(
+	thumb: import('@playwright/test').Locator,
+	from: number | null,
+): Promise<number | null> {
+	await expect
+		.poll(() => getSliderValue(thumb), { timeout: 1000 })
+		.not.toBe(from)
+		.catch(() => undefined);
+	return getSliderValue(thumb);
 }
 
 async function isDisabledSlider(thumb: import('@playwright/test').Locator): Promise<boolean> {
@@ -26,12 +38,12 @@ async function moveWithKeyboard(
 
 	await thumb.focus();
 	await page.keyboard.press('ArrowRight');
-	const afterRight = await getSliderValue(thumb);
+	const afterRight = await valueAfterChange(thumb, before);
 	if (afterRight !== null && afterRight !== before) return true;
 
 	await page.keyboard.press('ArrowLeft');
 	await page.keyboard.press('ArrowLeft');
-	const afterLeft = await getSliderValue(thumb);
+	const afterLeft = await valueAfterChange(thumb, afterRight);
 	return afterLeft !== null && afterLeft !== afterRight;
 }
 
@@ -158,84 +170,40 @@ async function assertEnabledSliderCanSlide(
 }
 
 test.describe('Slider', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('slider');
-	});
+	snapshotVariants('slider', COMPONENT_IDS.slider);
 
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'slider', COMPONENT_IDS.slider);
-	});
+	// Each test also checks that enabled variants change value when slid, so it covers that behavior too.
+	for (const id of COMPONENT_IDS.slider) {
+		test(`visual regression — ${id} slide state`, async ({ page }) => {
+			const card = await componentPreview(page, id);
+			await card.scrollIntoViewIfNeeded();
+			const thumb = card.locator('[role="slider"]').first();
+			await expect(thumb, `${id} should render slider thumb`).toBeAttached();
+
+			if (!(await isDisabledSlider(thumb))) {
+				await assertEnabledSliderCanSlide(page, card, thumb, id, `${id} should change value when slid`);
+			}
+
+			await expectPreviewScreenshot(page, card, `slider/slide-state-${id}.png`, { maxDiffPixelRatio: 0.03 });
+		});
+	}
 
 	test.describe('Behavior', () => {
-		test('all slider variants render visible slider thumbs', async ({ page }) => {
+		// Checks every variant, so one grid load is cheaper than a preview per variant.
+		test('disabled slider variants ignore keyboard input', async ({ page, navigateToComponent }) => {
+			await navigateToComponent('slider');
 			for (const id of COMPONENT_IDS.slider) {
 				const card = componentCard(page, id);
-				const isPresent = await card
-					.waitFor({ state: 'visible', timeout: 5000 })
-					.then(() => true)
-					.catch(() => false);
-				if (!isPresent) continue;
-
-				const thumbs = card.locator('[role="slider"]');
-				const thumbCount = await thumbs.count();
-				expect(thumbCount, `${id} should render at least one slider thumb`).toBeGreaterThan(0);
-			}
-		});
-
-		test('slide-state snapshots — all slider variants', async ({ page }) => {
-			for (const id of COMPONENT_IDS.slider) {
-				const card = await componentPreview(page, id);
-				const isPresent = await card
-					.waitFor({ state: 'visible', timeout: 5000 })
-					.then(() => true)
-					.catch(() => false);
-				if (!isPresent) continue;
-
-				await card.scrollIntoViewIfNeeded();
 				const thumb = card.locator('[role="slider"]').first();
 				await expect(thumb, `${id} should render slider thumb`).toBeAttached();
-
-				const disabled = await isDisabledSlider(thumb);
-				if (!disabled) {
-					await assertEnabledSliderCanSlide(
-						page,
-						card,
-						thumb,
-						id,
-						`${id} should change value before slide-state snapshot`,
-					);
-				}
-
-				await expect.soft(card).toHaveScreenshot(`slider/slide-state-${id}.png`, {
-					maxDiffPixelRatio: 0.03,
-				});
-			}
-		});
-
-		test('all enabled slider variants respond to slide behavior', async ({ page }) => {
-			for (const id of COMPONENT_IDS.slider) {
-				const card = componentCard(page, id);
-				const isPresent = await card
-					.waitFor({ state: 'visible', timeout: 5000 })
-					.then(() => true)
-					.catch(() => false);
-				if (!isPresent) continue;
+				if (!(await isDisabledSlider(thumb))) continue;
 
 				await card.scrollIntoViewIfNeeded();
-				const thumb = card.locator('[role="slider"]').first();
-				await expect(thumb, `${id} should render slider thumb`).toBeAttached();
-
-				const disabled = await isDisabledSlider(thumb);
-				if (disabled) {
-					const before = await getSliderValue(thumb);
-					await thumb.focus();
-					await page.keyboard.press('ArrowRight');
-					const after = await getSliderValue(thumb);
-					expect(after, `${id} disabled slider should not change on key press`).toBe(before);
-					continue;
-				}
-
-				await assertEnabledSliderCanSlide(page, card, thumb, id, `${id} should change value when slid`);
+				const before = await getSliderValue(thumb);
+				await thumb.focus();
+				await page.keyboard.press('ArrowRight');
+				const after = await getSliderValue(thumb);
+				expect(after, `${id} disabled slider should not change on key press`).toBe(before);
 			}
 		});
 	});

@@ -29,13 +29,9 @@ function formatSelect(picker: Locator): Locator {
 }
 
 test.describe('Color Picker', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('color-picker');
-	});
+	snapshotVariants('color-picker', COMPONENT_IDS['color-picker'], { maxDiffPixelRatio: 0.02 });
 
-	test('visual regression — closed, open, changed, and invalid states', async ({ page }) => {
-		await snapshotVariants(page, 'color-picker', COMPONENT_IDS['color-picker'], { maxDiffPixelRatio: 0.02 });
-
+	test('visual regression — open, changed, and invalid states', async ({ page }) => {
 		const { picker } = await openColorPicker(page);
 		await expect(picker).toHaveScreenshot('color-picker/open-color-picker-01.png', {
 			maxDiffPixelRatio: 0.02,
@@ -209,9 +205,6 @@ test.describe('Color Picker', () => {
 				},
 			});
 		});
-		await page.reload();
-		await page.waitForLoadState('networkidle');
-
 		const { picker } = await openColorPicker(page);
 		const valueInput = colorValueInput(picker);
 		const eyeDropper = picker.getByRole('button', { name: 'Pick a color from the screen' });

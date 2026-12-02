@@ -1,19 +1,13 @@
 import { expect, test } from '../fixtures/base.fixture';
 import { COMPONENT_IDS } from '../utils/component-ids';
-import { componentCard, componentPreview, snapshotVariants } from '../utils/visual.helpers';
+import { componentCard, componentPreview, expectPreviewScreenshot, snapshotVariants } from '../utils/visual.helpers';
 
 test.describe('Checkbox', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('checkbox');
-	});
-
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'checkbox', COMPONENT_IDS.checkbox);
-	});
+	snapshotVariants('checkbox', COMPONENT_IDS.checkbox);
 
 	test.describe('Behavior', () => {
 		test('toggles checked state with the keyboard', async ({ page }) => {
-			const card = componentCard(page, 'checkbox-01');
+			const card = await componentPreview(page, 'checkbox-01');
 			const checkbox = card.locator('[role="checkbox"]:visible').first();
 			await expect(checkbox).toBeVisible();
 
@@ -28,7 +22,8 @@ test.describe('Checkbox', () => {
 		});
 
 		test('disabled checkbox does not change state on click', async ({ page }) => {
-			const disabled = componentCard(page, 'checkbox-01').locator('[role="checkbox"][aria-disabled="true"]').first();
+			const card = await componentPreview(page, 'checkbox-01');
+			const disabled = card.locator('[role="checkbox"][aria-disabled="true"]').first();
 			if ((await disabled.count()) > 0) {
 				const before = await disabled.getAttribute('aria-checked');
 				await disabled.click({ force: true });
@@ -37,7 +32,12 @@ test.describe('Checkbox', () => {
 			}
 		});
 
-		test('core OnPush state updates for theme, fragment highlighting, and code loading', async ({ page }) => {
+		// Exercises the category grid itself: theme toggle, fragment highlight, and the code sheet.
+		test('core OnPush state updates for theme, fragment highlighting, and code loading', async ({
+			page,
+			navigateToComponent,
+		}) => {
+			await navigateToComponent('checkbox');
 			const root = page.locator('html');
 			const wasDark = await root.evaluate((element) => element.classList.contains('dark'));
 
@@ -63,19 +63,11 @@ test.describe('Checkbox', () => {
 					);
 
 					const card = await componentPreview(page, id);
-					const isPresent = await card
-						.waitFor({ state: 'visible', timeout: 5000 })
-						.then(() => true)
-						.catch(() => false);
-					test.skip(!isPresent, `${id} is not rendered on the checkbox page`);
-
 					const checkboxes = card.locator('[role="checkbox"]:visible');
 					const checkboxCount = await checkboxes.count();
 					expect(checkboxCount).toBeGreaterThan(0);
 
 					const checkbox = checkboxes.first();
-					test.skip((await checkbox.count()) === 0, `${id} does not expose a visible checkbox control`);
-
 					const isDisabled = await checkbox.isDisabled();
 					test.skip(isDisabled, `${id} is disabled and is covered by the disabled behavior test`);
 
@@ -90,9 +82,7 @@ test.describe('Checkbox', () => {
 						await expect(card.getByPlaceholder('Enter your email address')).toBeVisible();
 					}
 
-					await expect.soft(card).toHaveScreenshot(`checkbox-checked/${id}.png`, {
-						maxDiffPixelRatio: 0.03,
-					});
+					await expectPreviewScreenshot(page, card, `checkbox-checked/${id}.png`, { maxDiffPixelRatio: 0.03 });
 				});
 			}
 		});

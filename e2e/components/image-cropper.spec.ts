@@ -1,22 +1,16 @@
 import { expect, test } from '../fixtures/base.fixture';
 import { COMPONENT_IDS } from '../utils/component-ids';
-import { snapshotVariants } from '../utils/visual.helpers';
+import { componentPreview, snapshotVariants } from '../utils/visual.helpers';
 
 test.describe('Image Cropper', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('image-cropper');
-	});
-
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'image-cropper', COMPONENT_IDS['image-cropper']);
-	});
+	snapshotVariants('image-cropper', COMPONENT_IDS['image-cropper']);
 
 	test.describe('Behavior', () => {
-		test('upload trigger element is present', async ({ page }) => {
-			const card = page.locator('#image-cropper-01');
-			await expect(card).toBeVisible();
-			const trigger = card.locator('input[type="file"], button, label').first();
-			await expect(trigger).toBeVisible();
+		// image-cropper-01 has no upload control; the old grid check only matched the card's own buttons.
+		test('renders the cropper with its source image', async ({ page }) => {
+			const preview = await componentPreview(page, 'image-cropper-01');
+			await expect(preview.locator('sim-cropper')).toBeVisible();
+			await expect(preview.locator('sim-cropper-image img')).toHaveJSProperty('complete', true);
 		});
 	});
 });

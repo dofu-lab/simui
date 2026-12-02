@@ -1,19 +1,13 @@
 import { expect, test } from '../fixtures/base.fixture';
-import { componentCard, snapshotVariants } from '../utils/visual.helpers';
+import { componentPreview, snapshotVariants } from '../utils/visual.helpers';
 
 const ATTACHMENT_IDS = Array.from({ length: 14 }, (_, index) => `attachment-${String(index + 1).padStart(2, '0')}`);
 
 test.describe('Attachment', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('attachment');
-	});
-
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'attachment', ATTACHMENT_IDS);
-	});
+	snapshotVariants('attachment', ATTACHMENT_IDS);
 
 	test('removes files from the attachment list', async ({ page }) => {
-		const card = componentCard(page, 'attachment-06');
+		const card = await componentPreview(page, 'attachment-06');
 		const list = card.getByRole('list', { name: 'Attached files' });
 
 		await expect(list.getByRole('listitem')).toHaveCount(3);
@@ -24,7 +18,7 @@ test.describe('Attachment', () => {
 	});
 
 	test('retries a failed attachment upload', async ({ page }) => {
-		const card = componentCard(page, 'attachment-07');
+		const card = await componentPreview(page, 'attachment-07');
 		const attachment = card.locator('hlm-attachment');
 
 		await expect(attachment).toHaveAttribute('data-state', 'error');
@@ -35,21 +29,24 @@ test.describe('Attachment', () => {
 		await expect(card.getByRole('button', { name: 'Retry customer-data.csv upload' })).not.toBeVisible();
 	});
 
-	test('removes compact and image attachments', async ({ page }) => {
-		const compactCard = componentCard(page, 'attachment-08');
-		const imageCard = componentCard(page, 'attachment-10');
+	test('removes compact attachments', async ({ page }) => {
+		const card = await componentPreview(page, 'attachment-08');
 
-		await compactCard.getByRole('button', { name: 'Remove coast.jpg' }).click();
-		await expect(compactCard.getByRole('button', { name: 'Remove coast.jpg' })).not.toBeVisible();
-		await expect(compactCard.getByRole('listitem')).toHaveCount(5);
+		await card.getByRole('button', { name: 'Remove coast.jpg' }).click();
+		await expect(card.getByRole('button', { name: 'Remove coast.jpg' })).not.toBeVisible();
+		await expect(card.getByRole('listitem')).toHaveCount(5);
+	});
 
-		await imageCard.getByRole('button', { name: 'Remove bg-03.jpg' }).click();
-		await expect(imageCard.getByRole('button', { name: 'Remove bg-03.jpg' })).not.toBeVisible();
-		await expect(imageCard.getByRole('listitem')).toHaveCount(2);
+	test('removes image attachments', async ({ page }) => {
+		const card = await componentPreview(page, 'attachment-10');
+
+		await card.getByRole('button', { name: 'Remove bg-03.jpg' }).click();
+		await expect(card.getByRole('button', { name: 'Remove bg-03.jpg' })).not.toBeVisible();
+		await expect(card.getByRole('listitem')).toHaveCount(2);
 	});
 
 	test('resumes, pauses, and resets upload progress', async ({ page }) => {
-		const card = componentCard(page, 'attachment-13');
+		const card = await componentPreview(page, 'attachment-13');
 		const progress = card.getByRole('progressbar', { name: 'Upload progress for create-ui.xlsx' });
 
 		await expect(progress).toHaveAttribute('aria-valuenow', '39');

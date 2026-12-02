@@ -2,7 +2,7 @@ import type { FilePayload, Locator, Page } from '@playwright/test';
 import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import { expect, test } from '../fixtures/base.fixture';
-import { componentCard, componentPreview, snapshotVariants } from '../utils/visual.helpers';
+import { componentPreview, expectPreviewScreenshot, snapshotVariants } from '../utils/visual.helpers';
 
 const TEST_IMAGE_NAME = 'bg-01.jpg';
 const TEST_IMAGE_PATH = join(process.cwd(), 'src/assets/backgrounds', TEST_IMAGE_NAME);
@@ -147,25 +147,19 @@ async function prepareUploadedState(page: Page, cardId: string): Promise<Locator
 }
 
 test.describe('File Upload', () => {
-	test.beforeEach(async ({ navigateToComponent }) => {
-		await navigateToComponent('file-upload');
-	});
+	snapshotVariants('file-upload', FILE_UPLOAD_IDS);
 
-	test('visual regression — all variants', async ({ page }) => {
-		await snapshotVariants(page, 'file-upload', FILE_UPLOAD_IDS);
-	});
-
-	test('visual regression — uploaded states', async ({ page }) => {
-		for (const id of FILE_UPLOAD_IDS) {
+	for (const id of FILE_UPLOAD_IDS) {
+		test(`visual regression — ${id} uploaded`, async ({ page }) => {
 			const card = await prepareUploadedState(page, id);
 			await card.scrollIntoViewIfNeeded();
-			await expect.soft(card).toHaveScreenshot(`file-upload/uploaded-${id}.png`);
-		}
-	});
+			await expectPreviewScreenshot(page, card, `file-upload/uploaded-${id}.png`);
+		});
+	}
 
 	test.describe('Behavior', () => {
 		test('pressing upload opens file chooser and selecting a file shows it', async ({ page }) => {
-			const card = componentCard(page, 'file-upload-01');
+			const card = await componentPreview(page, 'file-upload-01');
 			const button = card.getByRole('button', { name: 'Upload image' });
 
 			await expect(button).toBeVisible();
@@ -193,7 +187,7 @@ test.describe('File Upload', () => {
 		});
 
 		test('supports picking multiple files and removing them from the list', async ({ page }) => {
-			const card = componentCard(page, 'file-upload-10');
+			const card = await componentPreview(page, 'file-upload-10');
 			const input = card.locator('input[type="file"]');
 			const removeAllButton = card.locator('button', { hasText: 'Remove all' });
 
