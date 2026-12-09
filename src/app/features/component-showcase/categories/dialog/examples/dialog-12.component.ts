@@ -1,13 +1,12 @@
 import { afterNextRender, Component, computed, model, OnDestroy, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { BrnInputOtpImports } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 
 @Component({
 	selector: 'sim-dialog-12',
-	imports: [FormsModule, HlmButtonImports, HlmInputOtpImports, BrnInputOtpImports, HlmDialogImports],
+	imports: [FormsModule, HlmButtonImports, HlmInputOtpImports, HlmDialogImports],
 	template: `
 		<hlm-dialog>
 			<button id="dialog-12-button" hlmDialogTrigger hlmBtn variant="outline">OTP</button>
@@ -42,8 +41,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 							Check your email and enter the code - Try {{ defaultOtpValue }}
 						</p>
 					</hlm-dialog-header>
-					<brn-input-otp
-						hlm
+					<hlm-input-otp
 						length="4"
 						inputClass="disabled:cursor-not-allowed"
 						class="mt-2"
@@ -55,7 +53,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 							<hlm-input-otp-slot index="2" class="size-9 rounded-md border" />
 							<hlm-input-otp-slot index="3" class="size-9 rounded-md border" />
 						</div>
-					</brn-input-otp>
+					</hlm-input-otp>
 					@if (isInvalidCode()) {
 						<p class="text-muted-foreground mt-4 text-center text-xs">Invalid code. Please try again.</p>
 					}

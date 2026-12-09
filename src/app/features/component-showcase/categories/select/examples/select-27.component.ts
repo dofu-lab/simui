@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 interface Option {
 	value: string;

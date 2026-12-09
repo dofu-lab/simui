@@ -2,7 +2,6 @@ import { afterNextRender, Component, computed, model, OnDestroy, signal, viewChi
 import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMail } from '@ng-icons/lucide';
-import { BrnInputOtpImports } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -11,15 +10,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 @Component({
 	selector: 'sim-dialog-13',
 	providers: [provideIcons({ lucideMail })],
-	imports: [
-		FormsModule,
-		NgIcon,
-		HlmIconImports,
-		HlmButtonImports,
-		HlmInputOtpImports,
-		BrnInputOtpImports,
-		HlmDialogImports,
-	],
+	imports: [FormsModule, NgIcon, HlmIconImports, HlmButtonImports, HlmInputOtpImports, HlmDialogImports],
 	template: `
 		<hlm-dialog>
 			<button id="dialog-13-button" hlmDialogTrigger hlmBtn variant="outline">Email OTP</button>
@@ -38,8 +29,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 							<h2 class="mb-0 text-center text-lg font-semibold">Please check your email</h2>
 							<p hlmDialogDescription class="text-center">We've sent a code to alan&#64;siumui.dev</p>
 						</hlm-dialog-header>
-						<brn-input-otp
-							hlm
+						<hlm-input-otp
 							length="4"
 							inputClass="disabled:cursor-not-allowed"
 							[ngModel]="otpValue()"
@@ -50,7 +40,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 								<hlm-input-otp-slot index="2" class="size-15 rounded-md border text-[40px]" />
 								<hlm-input-otp-slot index="3" class="size-15 rounded-md border text-[40px]" />
 							</div>
-						</brn-input-otp>
+						</hlm-input-otp>
 						<span class="text-muted-foreground text-left text-xs">
 							Didn't get a code?
 							@if (isResendDisabled()) {

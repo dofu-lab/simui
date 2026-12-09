@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { hlm } from '@spartan-ng/helm/utils';
-import { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { EventHeight } from './constants';
 import { EventItemWrapperComponent } from './event-item-wrapper.component';
 import { CalendarEvent, CalendarView } from './type';

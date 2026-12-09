@@ -32,7 +32,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSheet, HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { CodePreviewComponent } from './code-preview.component';
 import type { ComponentCardAlignment, ComponentCardLayout } from './types';
 

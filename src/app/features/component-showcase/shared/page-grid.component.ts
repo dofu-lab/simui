@@ -3,7 +3,7 @@ import { Component, computed, effect, inject, input, PLATFORM_ID, signal } from 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AnalyticsService } from '@core/services/analytics.service';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { combineLatest } from 'rxjs';
 import { ComponentCardComponent } from './component-card.component';
 import type { ComponentNavigationRequest } from './component-full-view.component';

@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { hlm } from '@spartan-ng/helm/utils';
-import { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { isPast } from 'date-fns';
 import { CalendarEvent } from './type';
 import { getBorderRadiusClasses, getEventColorClasses } from './utils';

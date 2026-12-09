@@ -13,7 +13,7 @@ import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { map } from 'rxjs';
 import { CodePreviewComponent } from './code-preview.component';
 import type { ComponentCardItem } from './types';

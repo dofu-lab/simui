@@ -2,7 +2,6 @@ import { afterNextRender, Component, computed, model, signal } from '@angular/co
 import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLockKeyhole } from '@ng-icons/lucide';
-import { BrnInputOtpImports } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -10,15 +9,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 
 @Component({
 	selector: 'sim-dialog-32',
-	imports: [
-		NgIcon,
-		FormsModule,
-		HlmIconImports,
-		HlmButtonImports,
-		HlmInputOtpImports,
-		BrnInputOtpImports,
-		HlmDialogImports,
-	],
+	imports: [NgIcon, FormsModule, HlmIconImports, HlmButtonImports, HlmInputOtpImports, HlmDialogImports],
 	providers: [provideIcons({ lucideLockKeyhole })],
 	template: `
 		<hlm-dialog autoFocus="dialog">
@@ -58,8 +49,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 						<div class="flex w-full justify-start">
 							<span class="text-secondary-foreground text-sm font-medium">Verification code</span>
 						</div>
-						<brn-input-otp
-							hlm
+						<hlm-input-otp
 							length="6"
 							inputClass="disabled:cursor-not-allowed flex w-100"
 							class="mt-2"
@@ -73,7 +63,7 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 								<hlm-input-otp-slot index="4" class="size-12 rounded-md border text-4xl sm:size-16 sm:text-5xl" />
 								<hlm-input-otp-slot index="5" class="size-12 rounded-md border text-4xl sm:size-16 sm:text-5xl" />
 							</div>
-						</brn-input-otp>
+						</hlm-input-otp>
 
 						<div class="mt-1 flex w-full justify-start">
 							<span class="text-muted-foreground text-sm">

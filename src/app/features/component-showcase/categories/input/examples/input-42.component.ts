@@ -2,21 +2,19 @@ import { Component, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMinus } from '@ng-icons/lucide';
-import { BrnInputOtpImports } from '@spartan-ng/brain/input-otp';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 
 @Component({
 	selector: 'sim-input-42',
-	imports: [NgIcon, FormsModule, HlmIconImports, HlmLabelImports, HlmInputOtpImports, BrnInputOtpImports],
+	imports: [NgIcon, FormsModule, HlmIconImports, HlmLabelImports, HlmInputOtpImports],
 	providers: [provideIcons({ lucideMinus })],
 	host: { class: 'w-full max-w-[350px]' },
 	template: `
 		<label hlmLabel for="input-42" class="mb-2 text-sm">OTP input double group</label>
-		<brn-input-otp
-			id="input-42"
-			hlm
+		<hlm-input-otp
+			inputId="input-42"
 			length="6"
 			inputClass="disabled:cursor-not-allowed"
 			class="mt-2"
@@ -38,7 +36,7 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 				<hlm-input-otp-slot index="4" class="size-9 border" />
 				<hlm-input-otp-slot index="5" class="size-9 border" />
 			</div>
-		</brn-input-otp>
+		</hlm-input-otp>
 	`,
 })
 export class Input42Component {

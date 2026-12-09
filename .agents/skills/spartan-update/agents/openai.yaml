@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Spartan Update'
+  short_description: 'Upgrade SpartanUI and compare e2e snapshots'
+  default_prompt: 'Use $spartan-update to upgrade SimUI to the latest SpartanUI release, migrate the showcase, and report e2e and visual snapshot differences.'

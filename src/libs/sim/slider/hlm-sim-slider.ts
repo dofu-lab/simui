@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, input, viewChild } from '@angular/core';
 import { BrnSlider, BrnSliderRange, BrnSliderThumb, BrnSliderTrack, injectBrnSlider } from '@spartan-ng/brain/slider';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 @Component({
 	selector: 'hlm-sim-slider, brn-slider [hlm]',
